@@ -1,0 +1,40 @@
+name: TEMP Fujian Yunjian TTS
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  synthesize:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Edge TTS
+        run: python -m pip install --upgrade edge-tts
+
+      - name: Generate three narrations
+        run: python tools/fujian_1682_generate_tts.py
+
+      - name: Show outputs
+        run: |
+          ls -lh tts_output
+          for f in tts_output/*.mp3; do ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$f"; done
+
+      - name: Upload narration artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: FUJIAN_1682_YUNJIAN_TTS
+          path: tts_output/
+          if-no-files-found: error
+          retention-days: 1
