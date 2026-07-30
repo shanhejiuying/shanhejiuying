@@ -27,9 +27,7 @@ jobs:
         run: python tools/fujian_1682_generate_tts.py
 
       - name: Show outputs
-        run: |
-          ls -lh tts_output
-          for f in tts_output/*.mp3; do ffprobe -v error -show_entries format=duration -of default=nw=1:nk=1 "$f"; done
+        run: ls -lh tts_output
 
       - name: Upload narration artifact
         uses: actions/upload-artifact@v4
